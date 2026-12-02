@@ -80,7 +80,7 @@ all: Makefile pf_ring.c linux/pf_ring.h
 #		echo "*"; \
 #		echo "*********************************************"; \
 #	fi
-	$(MAKE) -C $(KERNEL_SRC) M=${HERE} EXTRA_CFLAGS='${EXTRA_CFLAGS}' modules
+	$(MAKE) -C $(KERNEL_SRC) M=${HERE} ccflags-y='${EXTRA_CFLAGS}' modules
 
 dkms-deb:
 	sudo $(MAKE) -f Makefile.dkms deb
