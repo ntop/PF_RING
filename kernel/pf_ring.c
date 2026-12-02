@@ -303,8 +303,6 @@ static lockless_list delayed_memory_table;
 #ifdef SINGLE_PROT_HOOK
 /* Protocol hook */
 static struct packet_type init_prot_hook;
-#else
-static int handler_registered = 0;
 #endif
 
 /* List of virtual filtering devices */
@@ -865,6 +863,25 @@ static inline int device_net_eq(pf_ring_device *dev_ptr, struct net *net) {
 
 /* ********************************** */
 
+#ifndef SINGLE_PROT_HOOK
+/*
+ * In kernels >=6.15 (or backports) ETH_P_ALL handlers are in per-namespace
+ * lists (net->ptype_all) and receive packets from interfaces in the same
+ * namespace (protocol hook in each namespace). With older kernels the ptype_all
+ * list is global. A single hook (registered with init_net) is required to avoid
+ * calling packet_rcv multiple times for the same packet.
+ */
+static inline int netns_needs_prot_hook(struct net *net) {
+#ifdef HAVE_NETNS_PTYPE
+  return 1;
+#else
+  return net_eq(net, &init_net);
+#endif
+}
+#endif
+
+/* ********************************** */
+
 pf_ring_net *netns_add(struct net *net) {
   pf_ring_net *netns = net_generic(net, pf_ring_net_id);
 
@@ -880,16 +897,8 @@ pf_ring_net *netns_add(struct net *net) {
   map_ifindex(netns, NONE_IFINDEX);
 
 #ifndef SINGLE_PROT_HOOK
-#if 0
-  register_device_handler(&netns->prot_hook, net);
-#else
-  /* Note: register the protocol hook once, even with multiple
-   * namespaces, to avoid packet_rcv being called multiple times. */
-  if (!handler_registered) {
-    register_device_handler(&netns->prot_hook, &init_net);
-    handler_registered = 1;
-  }
-#endif
+  if (netns_needs_prot_hook(net))
+    register_device_handler(&netns->prot_hook, net);
 #endif
 
   return netns;
@@ -902,7 +911,8 @@ static int netns_remove(struct net *net)
   pf_ring_net *netns = net_generic(net, pf_ring_net_id);
 
 #ifndef SINGLE_PROT_HOOK
-  unregister_device_handler(&netns->prot_hook);
+  if (netns_needs_prot_hook(net))
+    unregister_device_handler(&netns->prot_hook);
 #endif
 
   ring_proc_term(netns);
@@ -4673,7 +4683,7 @@ void register_device_handler(struct packet_type *prot_hook
   prot_hook->dev = NULL; /* capture from all devices */
   prot_hook->func = packet_rcv;
 #ifndef SINGLE_PROT_HOOK
-  prot_hook->af_packet_net = net; /* namespace (this is only used to read the ptype) */
+  prot_hook->af_packet_net = net; /* namespace */
   prot_hook->af_packet_priv = NULL;
 #endif
 

@@ -63,6 +63,14 @@ ifneq (,$(NETDEVICE_H))
  endif
 endif
 
+# Check if ptype_all is present in per-namespace lists (kernel >=6.15 and backports)
+NET_NAMESPACE_H := $(wildcard $(KERNEL_SRC)/include/net/net_namespace.h $(KERNEL_SRC)/source/include/net/net_namespace.h)
+ifneq (,$(NET_NAMESPACE_H))
+ ifneq (,$(shell grep -sw ptype_all $(NET_NAMESPACE_H)))
+  EXTRA_CFLAGS += -DHAVE_NETNS_PTYPE
+ endif
+endif
+
 all: Makefile pf_ring.c linux/pf_ring.h
 #	@if test "$(USER)" = "root"; then \
 #		echo "********** WARNING WARNING WARNING **********"; \
