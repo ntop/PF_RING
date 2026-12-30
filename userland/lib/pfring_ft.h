@@ -24,7 +24,7 @@
 extern "C" {
 #endif
 
-#define FT_API_VERSION 107
+#define FT_API_VERSION 113
 
 typedef void pfring_ft_table;
 typedef void pfring_ft_list;
@@ -541,7 +541,7 @@ pfring_ft_flow_free(
  * Configure ZMQ flow export (see pfring_ft_zmq_export_flow)
  * @param table The flow table handle.
  * @param endpoint The ZMQ endpoint.
- * @param server_public_key The ZMQ Public encryption key (NULL for clear).
+ * @param server_public_key The ZMQ Public encryption key (NULL to use the default/public ntop key).
  * @param probe_mode Probe mode (connect to the ZMQ collector).
  * @param disable_compression Disable message compression.
  * @param use_json Use JSON format (Default: TLV).
