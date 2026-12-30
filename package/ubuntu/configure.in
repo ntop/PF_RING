@@ -32,12 +32,6 @@ else
      PRE_BUILD_EXAMPLES=""
 fi
 
-if [ test -d $HOME/nDPI ]; then
-  NDPI_VERSION=`$HOME/nDPI/packages/version.sh --version`
-  NDPI_DEP="ndpi (=$NDPI_VERSION)"
-else
-  NDPI_DEP=""
-fi
 
 if test "$UBUNTU_RELEASE" = "20.04"; then
   LIBBPF_DEST="debian/usr/local/lib64"
@@ -69,7 +63,6 @@ AC_SUBST(GIT_HASH)
 AC_SUBST(PFRING_VERS)
 AC_SUBST(PRE_DEP)
 AC_SUBST(PRE_BUILD_EXAMPLES)
-AC_SUBST(NDPI_DEP)
 AC_SUBST(LIBBPF_DEST)
 AC_SUBST(LIBBPF_COPY)
 AC_SUBST(SIGN_CMD)

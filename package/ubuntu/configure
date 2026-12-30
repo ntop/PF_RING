@@ -617,7 +617,6 @@ LIBOBJS
 SIGN_CMD
 LIBBPF_COPY
 LIBBPF_DEST
-NDPI_DEP
 PRE_BUILD_EXAMPLES
 PRE_DEP
 PFRING_VERS
@@ -1761,12 +1760,6 @@ else
      PRE_BUILD_EXAMPLES=""
 fi
 
-if  test -d $HOME/nDPI ; then
-  NDPI_VERSION=`$HOME/nDPI/packages/version.sh --version`
-  NDPI_DEP="ndpi (=$NDPI_VERSION)"
-else
-  NDPI_DEP=""
-fi
 
 if test "$UBUNTU_RELEASE" = "20.04"; then
   LIBBPF_DEST="debian/usr/local/lib64"
